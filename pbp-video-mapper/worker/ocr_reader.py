@@ -102,10 +102,21 @@ class ScoreboardOCRReader:
         os.environ.setdefault("GLOG_minloglevel", "2")
         os.environ.setdefault("PADDLEOCR_LOG_LEVEL", "ERROR")
         device = "gpu" if gpu else "cpu"
-        self.reader = PaddleOCR(
-            lang="en",
-            device=device,
-        )
+        # Scoreboard crops are axis-aligned digital overlays; skip document/orientation models.
+        ocr_kwargs: dict[str, object] = {
+            "lang": "en",
+            "device": device,
+            "use_doc_orientation_classify": False,
+            "use_doc_unwarping": False,
+            "use_textline_orientation": False,
+        }
+        if not gpu:
+            # Disable oneDNN/MKLDNN on CPU to avoid Paddle 3.3.0 PIR NotImplementedError,
+            # and use mobile detector for practical CPU throughput.
+            ocr_kwargs["enable_mkldnn"] = False
+            ocr_kwargs["text_detection_model_name"] = "PP-OCRv5_mobile_det"
+            ocr_kwargs["text_recognition_model_name"] = "en_PP-OCRv5_mobile_rec"
+        self.reader = PaddleOCR(**ocr_kwargs)
 
     def crop_region(
         self,
@@ -251,6 +262,8 @@ class ScoreboardOCRReader:
                     best_score = cand_score
                     best_text = candidate
                     best_conf = conf
+            if best_score >= 1.75:
+                break
 
         return OCRResult(text=best_text, confidence=best_conf)
 

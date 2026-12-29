@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PBP Video Navigator</title>
+    <style>
+      :root {
+        --bg: #0f1419;
+        --panel: #1a2332;
+        --panel-2: #141c28;
+        --text: #e7ecf3;
+        --muted: #8b9cb3;
+        --border: #2d3a4f;
+        --made: #22c55e;
+        --missed: #f43f5e;
+        --foul: #f59e0b;
+        --rebound: #38bdf8;
+        --turnover: #a855f7;
+        --assist: #06b6d4;
+        --other: #94a3b8;
+        --accent: #38bdf8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+      }
+
+      header {
+        padding: 0.85rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .title-block h1 {
+        margin: 0 0 0.2rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      .title-block p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .btn,
+      label.btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.45rem 0.75rem;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+
+      .btn:hover,
+      label.btn:hover {
+        border-color: var(--accent);
+        background: #202b3d;
+      }
+
+      .btn-primary {
+        background: #0284c7;
+        border-color: #0284c7;
+      }
+
+      .btn-primary:hover {
+        background: #0369a1;
+        border-color: #0369a1;
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+        gap: 1rem;
+        padding: 1rem;
+        align-items: start;
+      }
+
+      @media (max-width: 980px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .video-wrap {
+        position: relative;
+        background: #000;
+        aspect-ratio: 16 / 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      video {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .video-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        color: var(--muted);
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(15, 20, 25, 0.92);
+      }
+
+      .video-placeholder.hidden {
+        display: none;
+      }
+
+      .hud {
+        padding: 0.85rem 1rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        background: var(--panel-2);
+      }
+
+      .scoreboard {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .score-pill {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        padding: 0.25rem 0.65rem;
+        border-radius: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .clock-pill {
+        color: #fb923c;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .preroll-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .preroll-bar select {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 0.25rem 0.45rem;
+        font-size: 0.8rem;
+      }
+
+      .timeline-section {
+        padding: 0.85rem 1rem 1rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .timeline-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.45rem;
+      }
+
+      .timeline-track {
+        position: relative;
+        height: 28px;
+        background: #0b1016;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        overflow: hidden;
+      }
+
+      .timeline-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 0%;
+        background: rgba(56, 189, 248, 0.16);
+        border-right: 2px solid var(--accent);
+        pointer-events: none;
+      }
+
+      .marker {
+        position: absolute;
+        top: 3px;
+        bottom: 3px;
+        width: 4px;
+        border-radius: 2px;
+        transform: translateX(-50%);
+        cursor: pointer;
+        opacity: 0.88;
+        transition: transform 0.1s, opacity 0.1s;
+      }
+
+      .marker:hover {
+        transform: translateX(-50%) scaleX(1.6);
+        opacity: 1;
+        z-index: 3;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 0.6rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      /* Right panel: Event list */
+      .events-panel {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 110px);
+      }
+
+      .filters {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .pill {
+        padding: 0.28rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 0.75rem;
+        cursor: pointer;
+      }
+
+      .pill.active {
+        background: #0284c7;
+        border-color: #0284c7;
+        color: #fff;
+      }
+
+      .search-row {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .search-row input {
+        flex: 1;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        padding: 0.38rem 0.6rem;
+        font-size: 0.8rem;
+      }
+
+      .search-row select {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        padding: 0.38rem 0.5rem;
+        font-size: 0.8rem;
+      }
+
+      .event-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .event-item {
+        display: grid;
+        grid-template-columns: 58px 1fr auto;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.55rem 0.65rem;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: var(--panel-2);
+        cursor: pointer;
+        transition: border-color 0.12s, background 0.12s;
+      }
+
+      .event-item:hover {
+        border-color: var(--border);
+        background: #1f2a3b;
+      }
+
+      .event-item.active {
+        border-color: var(--accent);
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      .ev-times {
+        display: flex;
+        flex-direction: column;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ev-vtime {
+        font-weight: 700;
+        font-size: 0.86rem;
+        color: var(--accent);
+      }
+
+      .ev-clock {
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+
+      .ev-main {
+        min-width: 0;
+      }
+
+      .ev-label {
+        font-size: 0.84rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ev-meta {
+        font-size: 0.73rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .ev-score {
+        font-size: 0.8rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 0.2rem 0.45rem;
+        border-radius: 5px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.08rem 0.38rem;
+        border-radius: 4px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .cat-made_shot { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+      .cat-missed_shot { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+      .cat-foul { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+      .cat-rebound { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+      .cat-turnover { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+      .cat-assist { background: rgba(6, 182, 212, 0.18); color: #22d3ee; }
+      .cat-other { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="title-block">
+        <h1 id="gameTitle">PBP Video Navigator</h1>
+        <p id="gameSubtitle">Load video file to jump directly to indexed play-by-play events</p>
+      </div>
+      <div class="controls">
+        <label class="btn btn-primary">
+          Load Video (latvsger.mp4)
+          <input id="videoInput" type="file" accept="video/*" />
+        </label>
+        <label class="btn">
+          Load Mapped JSON
+          <input id="jsonInput" type="file" accept=".json,application/json" />
+        </label>
+        <button class="btn" id="prevBtn" title="Previous event (J / Left)">Prev Event</button>
+        <button class="btn" id="nextBtn" title="Next event (K / Right)">Next Event</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="video-wrap">
+          <video id="video" controls preload="metadata"></video>
+          <div class="video-placeholder" id="placeholder">
+            <div>Click <strong>Load Video (latvsger.mp4)</strong> above to attach your local video file.</div>
+            <div style="font-size: 0.8rem;">Events are already loaded — clicking any event will seek the video immediately.</div>
+          </div>
+        </div>
+
+        <div class="hud">
+          <div class="scoreboard">
+            <span id="homeName">LAT</span>
+            <span class="score-pill" id="liveScore">0 - 0</span>
+            <span id="awayName">GER</span>
+            <span class="clock-pill" id="liveClock">10:00</span>
+          </div>
+          <div class="preroll-bar">
+            <label for="prerollSelect">Pre-roll:</label>
+            <select id="prerollSelect">
+              <option value="0">0s (exact)</option>
+              <option value="2">2s before</option>
+              <option value="3" selected>3s before</option>
+              <option value="5">5s before</option>
+            </select>
+            <span id="videoTimeLabel" style="font-variant-numeric: tabular-nums; margin-left: 0.5rem;">0:00</span>
+          </div>
+        </div>
+
+        <div class="timeline-section">
+          <div class="timeline-header">
+            <span>Indexed Timeline (<span id="markerCount">0</span> events)</span>
+            <span id="windowSpan">0:00 – 5:00</span>
+          </div>
+          <div class="timeline-track" id="timelineTrack">
+            <div class="timeline-progress" id="timelineProgress"></div>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background: var(--made)"></i> Made Shot</span>
+            <span><i class="dot" style="background: var(--missed)"></i> Missed Shot</span>
+            <span><i class="dot" style="background: var(--foul)"></i> Foul</span>
+            <span><i class="dot" style="background: var(--rebound)"></i> Rebound</span>
+            <span><i class="dot" style="background: var(--turnover)"></i> Turnover</span>
+            <span><i class="dot" style="background: var(--assist)"></i> Key Assist</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card events-panel">
+        <div class="filters">
+          <div class="filter-row" id="categoryPills">
+            <button class="pill active" data-cat="all">All</button>
+            <button class="pill" data-cat="made_shot">Made</button>
+            <button class="pill" data-cat="missed_shot">Missed</button>
+            <button class="pill" data-cat="foul">Fouls</button>
+            <button class="pill" data-cat="rebound">Rebounds</button>
+            <button class="pill" data-cat="turnover">Turnovers</button>
+            <button class="pill" data-cat="assist">Assists</button>
+          </div>
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="Search player, clock, play..." />
+            <select id="teamFilter">
+              <option value="all">Both Teams</option>
+            </select>
+          </div>
+        </div>
+        <div class="event-list" id="eventList"></div>
+      </aside>
+    </main>
+
+    <script>
+      const DEFAULT_SAMPLE_JSON = "./sample-data/latvia-vs-germany.json";
+
+      const CAT_COLORS = {
+        made_shot: "var(--made)",
+        missed_shot: "var(--missed)",
+        foul: "var(--foul)",
+        rebound: "var(--rebound)",
+        turnover: "var(--turnover)",
+        assist: "var(--assist)",
+        other: "var(--other)",
+      };
+
+      let mappedData = { events: [], trackedWindow: {} };
+      let activeCategory = "all";
+      let filteredEvents = [];
+      let activeEventIndex = -1;
+
+      const video = document.getElementById("video");
+      const placeholder = document.getElementById("placeholder");
+      const videoInput = document.getElementById("videoInput");
+      const jsonInput = document.getElementById("jsonInput");
+      const prerollSelect = document.getElementById("prerollSelect");
+      const eventList = document.getElementById("eventList");
+      const timelineTrack = document.getElementById("timelineTrack");
+      const timelineProgress = document.getElementById("timelineProgress");
+      const searchInput = document.getElementById("searchInput");
+      const teamFilter = document.getElementById("teamFilter");
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function getTimelineSpan() {
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+        const maxMapped = mappedData?.trackedWindow?.maxVideoTimeSec || 300;
+        return Math.max(dur, maxMapped, 1);
+      }
+
+      function initData(data) {
+        mappedData = data;
+        const home = data.homeTeam || { teamName: "Home", teamNationality: "HOME" };
+        const away = data.awayTeam || { teamName: "Away", teamNationality: "AWAY" };
+        const gName = data.gameDetails?.gameName ? ` (${data.gameDetails.gameName})` : "";
+        document.getElementById("gameTitle").textContent = `${home.teamName} vs ${away.teamName}${gName} — PBP Navigator`;
+
+        const win = data.trackedWindow || {};
+        document.getElementById("gameSubtitle").textContent =
+          `Mapped ${win.mappedEventCount ?? data.events.length} of ${win.totalPbpEvents ?? data.events.length} events · Clock ${win.highestGameClock || ""} → ${win.lowestGameClock || ""}`;
+
+        document.getElementById("homeName").textContent = home.teamNationality || home.teamName;
+        document.getElementById("awayName").textContent = away.teamNationality || away.teamName;
+        document.getElementById("windowSpan").textContent = `0:00 – ${fmtTime(getTimelineSpan())}`;
+
+        teamFilter.innerHTML = `<option value="all">Both Teams</option>
+          <option value="${home.teamId}">${home.teamName}</option>
+          <option value="${away.teamId}">${away.teamName}</option>`;
+
+        applyFilters();
+      }
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const tId = teamFilter.value;
+        filteredEvents = (mappedData.events || []).filter((ev) => {
+          if (activeCategory !== "all" && ev.category !== activeCategory) return false;
+          if (tId !== "all" && ev.teamId !== tId) return false;
+          if (q) {
+            const hay = `${ev.label} ${ev.gameClock} ${ev.teamName || ""} ${ev.playerName || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        renderMarkers();
+        renderList();
+      }
+
+      function renderMarkers() {
+        timelineTrack.querySelectorAll(".marker").forEach((el) => el.remove());
+        const span = getTimelineSpan();
+        document.getElementById("markerCount").textContent = filteredEvents.length;
+
+        for (const ev of filteredEvents) {
+          const pct = Math.min(100, Math.max(0, (ev.videoTimeSec / span) * 100));
+          const m = document.createElement("div");
+          m.className = "marker";
+          m.style.left = `${pct}%`;
+          m.style.background = CAT_COLORS[ev.category] || CAT_COLORS.other;
+          m.title = `${ev.videoTimeFormatted} (${ev.gameClock}) · ${ev.label}`;
+          m.addEventListener("click", (e) => {
+            e.stopPropagation();
+            jumpToEvent(ev);
+          });
+          timelineTrack.appendChild(m);
+        }
+      }
+
+      function renderList() {
+        eventList.innerHTML = "";
+        filteredEvents.forEach((ev, idx) => {
+          const row = document.createElement("div");
+          row.className = "event-item" + (ev.index === activeEventIndex ? " active" : "");
+          row.dataset.evIndex = ev.index;
+          const srcTag = ev.videoTimeSource === "exact_clock" ? "exact" : "est";
+          row.innerHTML = `
+            <div class="ev-times">
+              <span class="ev-vtime">${ev.videoTimeFormatted}</span>
+              <span class="ev-clock">Clk ${ev.gameClock}</span>
+            </div>
+            <div class="ev-main">
+              <div class="ev-label" title="${ev.label}">${ev.label}</div>
+              <div class="ev-meta">
+                <span class="badge cat-${ev.category}">${ev.category.replace("_", " ")}</span>
+                <span>${ev.teamNationality || ""} · ${srcTag}</span>
+              </div>
+            </div>
+            <div class="ev-score">${ev.homeTeamScore}-${ev.awayTeamScore}</div>
+          `;
+          row.addEventListener("click", () => jumpToEvent(ev));
+          eventList.appendChild(row);
+        });
+      }
+
+      function jumpToEvent(ev) {
+        const preroll = Number(prerollSelect.value) || 0;
+        const target = Math.max(0, ev.videoTimeSec - preroll);
+        if (video.src) {
+          video.currentTime = target;
+          video.play().catch(() => {});
+        }
+        setActiveEvent(ev);
+      }
+
+      function setActiveEvent(ev) {
+        activeEventIndex = ev.index;
+        document.getElementById("liveScore").textContent = `${ev.homeTeamScore} - ${ev.awayTeamScore}`;
+        document.getElementById("liveClock").textContent = ev.gameClock;
+        eventList.querySelectorAll(".event-item").forEach((el) => {
+          const isAct = Number(el.dataset.evIndex) === activeEventIndex;
+          el.classList.toggle("active", isAct);
+          if (isAct) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+      }
+
+      function stepEvent(delta) {
+        if (!filteredEvents.length) return;
+        const pos = filteredEvents.findIndex((e) => e.index === activeEventIndex);
+        const nextPos = pos === -1 ? 0 : Math.min(filteredEvents.length - 1, Math.max(0, pos + delta));
+        jumpToEvent(filteredEvents[nextPos]);
+      }
+
+      videoInput.addEventListener("change", () => {
+        const file = videoInput.files?.[0];
+        if (!file) return;
+        video.src = URL.createObjectURL(file);
+        placeholder.classList.add("hidden");
+      });
+
+      video.addEventListener("loadedmetadata", () => {
+        document.getElementById("windowSpan").textContent = `0:00 – ${fmtTime(getTimelineSpan())}`;
+        renderMarkers();
+      });
+
+      video.addEventListener("timeupdate", () => {
+        const t = video.currentTime || 0;
+        const span = getTimelineSpan();
+        timelineProgress.style.width = `${Math.min(100, (t / span) * 100)}%`;
+        document.getElementById("videoTimeLabel").textContent = fmtTime(t);
+
+        const all = mappedData.events || [];
+        let current = null;
+        for (const ev of all) {
+          if (ev.videoTimeSec <= t + 0.5) current = ev;
+          else break;
+        }
+        if (current && current.index !== activeEventIndex) {
+          setActiveEvent(current);
+        }
+      });
+
+      timelineTrack.addEventListener("click", (e) => {
+        const rect = timelineTrack.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const target = ratio * getTimelineSpan();
+        if (video.src) video.currentTime = target;
+      });
+
+      jsonInput.addEventListener("change", async () => {
+        const file = jsonInput.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          initData(parsed);
+        } catch (err) {
+          alert("Invalid JSON file: " + err.message);
+        }
+      });
+
+      document.getElementById("categoryPills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill");
+        if (!btn) return;
+        document.querySelectorAll("#categoryPills .pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.cat;
+        applyFilters();
+      });
+
+      searchInput.addEventListener("input", applyFilters);
+      teamFilter.addEventListener("change", applyFilters);
+      document.getElementById("prevBtn").addEventListener("click", () => stepEvent(-1));
+      document.getElementById("nextBtn").addEventListener("click", () => stepEvent(1));
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if (e.code === "Space" && video.src) {
+          e.preventDefault();
+          video.paused ? video.play() : video.pause();
+        } else if (e.key === "j" || e.key === "J" || e.key === "ArrowLeft") {
+          stepEvent(-1);
+        } else if (e.key === "k" || e.key === "K" || e.key === "ArrowRight") {
+          stepEvent(1);
+        }
+      });
+
+      async function loadInitialData() {
+        const params = new URLSearchParams(window.location.search);
+        const jsonUrl = params.get("json") || DEFAULT_SAMPLE_JSON;
+        try {
+          const res = await fetch(jsonUrl);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          initData(await res.json());
+        } catch (_err) {
+          document.getElementById("gameTitle").textContent = "PBP Video Navigator";
+          document.getElementById("gameSubtitle").textContent =
+            "Click Load JSON to open mapped_events.json (or serve via python -m http.server to auto-load sample data)";
+          applyFilters();
+        }
+      }
+      loadInitialData();
+    </script>
+  </body>
+</html>
