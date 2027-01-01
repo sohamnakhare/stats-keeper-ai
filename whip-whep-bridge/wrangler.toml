@@ -1,0 +1,16 @@
+name = "whip-whep-bridge"
+main = "src/index.ts"
+compatibility_date = "2025-02-14"
+
+[[durable_objects.bindings]]
+name = "STREAM_REGISTRY"
+class_name = "StreamRegistry"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StreamRegistry"]
+
+# Secrets to configure before deploying:
+# npx wrangler secret put CF_SFU_APP_ID
+# npx wrangler secret put CF_SFU_APP_SECRET
+# npx wrangler secret put BROADCASTER_TOKEN

@@ -1,0 +1,5 @@
+CF_SFU_APP_ID=your_cloudflare_realtime_app_id
+CF_SFU_APP_SECRET=your_cloudflare_realtime_app_secret
+BROADCASTER_TOKEN=choose_a_secret_token_for_your_phone
+# Optional for local testing without a bearer token:
+# ALLOW_UNAUTHENTICATED_WHIP=true
