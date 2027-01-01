@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">StatsKeeper Broadcaster</string>
+    <string name="hint_whip_url">WHIP URL (e.g. https://your-worker.workers.dev/whip/match-1)</string>
+    <string name="hint_bearer_token">Broadcaster Token (optional)</string>
+    <string name="btn_go_live">Go Live</string>
+    <string name="btn_stop_live">Stop Live</string>
+    <string name="btn_replay">Replay</string>
+    <string name="btn_record_only">Rec</string>
+    <string name="btn_stop_record">Stop</string>
+    <string name="btn_settings">Settings</string>
+    <string name="btn_switch_cam">Flip camera</string>
+    <string name="btn_game_id">Game</string>
+    <string name="btn_mute">Mute microphone</string>
+    <string name="btn_unmute">Unmute microphone</string>
+    <string name="btn_setup_continue">Enter Camera &amp; Go Live</string>
+    <string name="btn_continue_google">Continue with Google</string>
+    <string name="btn_manual_key">Use Stream Key Manually</string>
+</resources>

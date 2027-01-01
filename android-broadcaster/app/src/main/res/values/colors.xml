@@ -1,0 +1,23 @@
+<resources>
+    <color name="bg_dark">#0F131C</color>
+    <color name="bg_obsidian">#080B11</color>
+    <color name="surface_card">#111722</color>
+    <color name="surface_low">#181C24</color>
+    <color name="surface_elevated">#262A33</color>
+    <color name="surface_bright">#353942</color>
+    <color name="border_subtle">#263349</color>
+    <color name="overlay_bg">#CC181C24</color>
+    <color name="accent_live">#DC2626</color>
+    <color name="accent_live_soft">#FFB4AB</color>
+    <color name="accent_rec">#F59E0B</color>
+    <color name="accent_ready">#10B981</color>
+    <color name="accent_signal">#62DF7D</color>
+    <color name="accent_sky">#0EA5E9</color>
+    <color name="accent_clip_bg">#0053DB</color>
+    <color name="accent_clip_fg">#CDD7FF</color>
+    <color name="accent_secondary">#B4C5FF</color>
+    <color name="accent_blue">#3B82F6</color>
+    <color name="text_primary">#DFE2EE</color>
+    <color name="text_secondary">#CBD5E1</color>
+    <color name="text_muted">#8B9CB3</color>
+</resources>

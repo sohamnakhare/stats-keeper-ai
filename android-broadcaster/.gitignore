@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+.kotlin/
+local.properties
+**/build/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+captures/
+.cxx/
+*.jks
+*.keystore
+!gradle-wrapper.jar

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/watermarkRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="#B30F172A"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="4dp">
+
+    <ImageView
+        android:id="@+id/ivWatermarkLogo"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="6dp"
+        android:contentDescription="StatsKeeper logo"
+        android:scaleType="fitCenter"
+        android:src="@drawable/logo_statskeeper" />
+
+    <TextView
+        android:id="@+id/tvWatermarkText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.08"
+        android:text="STATSKEEPER"
+        android:textColor="#F8FAFC"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

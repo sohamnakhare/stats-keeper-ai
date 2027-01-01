@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark"
+    android:keepScreenOn="true">
+
+    <com.pedro.library.view.OpenGlView
+        android:id="@+id/openGlView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Subtle Viewfinder Center Reticle -->
+    <FrameLayout
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_reticle_ring"
+        android:clickable="false"
+        android:focusable="false">
+
+        <View
+            android:layout_width="4dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_dot_emerald"
+            android:backgroundTint="#66DFE2EE" />
+    </FrameLayout>
+
+    <!-- Top Row: Unified Left Status Pill + Right Action Cluster -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="12dp">
+
+        <!-- (1) Top-Left unified status pill (44dp height, rounded 999dp) -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_glass_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_btn_dock_live"
+                android:backgroundTint="@color/accent_ready"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="READY"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvVideoTimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="monospace"
+                android:text="00:00:00"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:layout_marginHorizontal="10dp"
+                android:background="#33DFE2EE" />
+
+            <TextView
+                android:id="@+id/tvStats"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxWidth="140dp"
+                android:singleLine="true"
+                android:text="720p30"
+                android:textColor="#E6DFE2EE"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- 4-bar Signal Strength indicator -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="12dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="4dp"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="5dp"
+                    android:layout_marginEnd="1.5dp"
+                    android:background="@color/accent_signal" />
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="7dp"
+                    android:layout_marginEnd="1.5dp"
+                    android:background="@color/accent_signal" />
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="9.5dp"
+                    android:layout_marginEnd="1.5dp"
+                    android:background="@color/accent_signal" />
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="12dp"
+                    android:background="@color/accent_signal" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- (2) Top-Right action cluster -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnGameId"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_glass_pill"
+                android:drawableEnd="@drawable/ic_expand_more"
+                android:drawablePadding="4dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="16dp"
+                android:text="LAL vs BOS"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnMute"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_circle_hud_btn"
+                android:contentDescription="@string/btn_mute"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_mic_on" />
+
+            <ImageButton
+                android:id="@+id/btnSwitchCam"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_circle_hud_btn"
+                android:contentDescription="@string/btn_switch_cam"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_flip_cam" />
+
+            <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circle_hud_btn"
+                android:contentDescription="@string/btn_settings"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_settings" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- (4) TOP-LEFT Floating Instant Replay PiP card (matches Stitch Landscape HUD) -->
+    <LinearLayout
+        android:id="@+id/replayOverlayCard"
+        android:layout_width="276dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="66dp"
+        android:background="@drawable/bg_replay_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="4dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="#E6181C24"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#33B4C5FF"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="REPLAY"
+                android:textColor="@color/accent_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvReplayTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="#1 • LAST 10s"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/btnReplayRestart"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Restart replay"
+                android:padding="9dp"
+                android:src="@drawable/ic_replay_restart" />
+
+            <ImageView
+                android:id="@+id/btnReplayClose"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Close replay"
+                android:padding="9dp"
+                android:src="@drawable/ic_replay_close" />
+        </LinearLayout>
+
+        <TextureView
+            android:id="@+id/replayTextureView"
+            android:layout_width="match_parent"
+            android:layout_height="148dp"
+            android:layout_marginTop="2dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="2dp"
+            android:background="#CC1C2028"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
+
+            <ImageView
+                android:id="@+id/btnReplayPlayPause"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Play or pause replay"
+                android:padding="8dp"
+                android:src="@drawable/ic_replay_pause" />
+
+            <SeekBar
+                android:id="@+id/seekReplay"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxHeight="20dp"
+                android:paddingHorizontal="6dp"
+                android:progressBackgroundTint="#33DFE2EE"
+                android:progressTint="@color/accent_secondary"
+                android:thumbTint="@color/accent_secondary" />
+
+            <TextView
+                android:id="@+id/tvReplayTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:paddingEnd="6dp"
+                android:text="00:00 / 00:10"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- (3) RIGHT-EDGE vertical center: slim frosted zoom pill -->
+    <LinearLayout
+        android:id="@+id/zoomSliderContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="14dp"
+        android:background="@drawable/bg_glass_pill"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="12dp">
+
+        <TextView
+            android:id="@+id/tvZoomLevel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="1.0×"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.statskeeper.broadcaster.VerticalZoomSliderView
+            android:id="@+id/zoomSlider"
+            android:layout_width="32dp"
+            android:layout_height="148dp"
+            android:layout_marginTop="6dp" />
+    </LinearLayout>
+
+    <!-- Collapsible RTMP, Quality & Score API settings -->
+    <ScrollView
+        android:id="@+id/settingsPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="40dp"
+        android:layout_marginVertical="56dp"
+        android:background="@drawable/bg_card_surface"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="Stream &amp; ScoreBug Settings"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etStreamKey"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="YouTube Stream Key (or full rtmp://... URL)"
+                android:inputType="textPassword"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted" />
+
+            <RadioGroup
+                android:id="@+id/rgQuality"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginEnd="12dp"
+                    android:text="Quality:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <RadioButton
+                    android:id="@+id/rbQuality720p"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="720p (2.5 Mbps)"
+                    android:textColor="@color/text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbQuality1080p"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="1080p (4.5 Mbps)"
+                    android:textColor="@color/text_primary" />
+            </RadioGroup>
+
+            <EditText
+                android:id="@+id/etGameId"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:hint="ScoreBug Game ID (or full scorebug.html?game=... URL)"
+                android:inputType="textNoSuggestions"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted" />
+
+            <Button
+                android:id="@+id/btnSaveSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_gravity="end"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/accent_ready"
+                android:text="Save &amp; Close"
+                android:textColor="#04150E"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- (5) BOTTOM-LEFT subtle dashed safe-area guide pill -->
+    <TextView
+        android:id="@+id/tvScoreBugSafeHint"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="14dp"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_safe_area_dashed"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:text="•  SCOREBUG SAFE AREA • LAL 0 vs BOS 0"
+        android:textColor="#BFDFE2EE"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- (6) BOTTOM-RIGHT thumb-zone floating pill dock (56dp height, rounded 999dp) -->
+    <HorizontalScrollView
+        android:id="@+id/controlsBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|left"
+        android:fillViewport="true"
+        android:layoutDirection="ltr"
+        android:paddingBottom="10dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_glass_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="6dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSaveHighlight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/btn_replay"
+                    android:textAllCaps="false"
+                    android:textColor="@color/accent_clip_fg"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/accent_clip_bg"
+                    app:cornerRadius="999dp"
+                    app:icon="@drawable/ic_clip"
+                    app:iconPadding="6dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/accent_clip_fg" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRecordOnly"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="●  Rec"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/surface_bright"
+                    app:cornerRadius="999dp"
+                    app:strokeColor="#26DFE2EE"
+                    app:strokeWidth="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGoLive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/btn_go_live"
+                    android:textAllCaps="false"
+                    android:textColor="#FFF6F5"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/accent_live"
+                    app:cornerRadius="999dp"
+                    app:icon="@drawable/ic_sensors"
+                    app:iconPadding="6dp"
+                    app:iconSize="18dp"
+                    app:iconTint="#FFF6F5" />
+            </LinearLayout>
+        </LinearLayout>
+    </HorizontalScrollView>
+
+</FrameLayout>
